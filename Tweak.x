@@ -88,6 +88,48 @@ static NSString *localizedStringForKey(NSString *key) {
 
 %end
 
+%group iOS5
+
+%hook UIKeyboardEmojiCategory
+
+%new(@@:)
+- (NSString *)displayName {
+    NSArray *names = @[
+        @"UIKeyboardEmojiCategoryRecent",
+        @"UIKeyboardEmojiCategoryPeople",
+        @"UIKeyboardEmojiCategoryNature",
+        @"UIKeyboardEmojiCategoryFoodAndDrink",
+        @"UIKeyboardEmojiCategoryCelebration",
+        @"UIKeyboardEmojiCategoryActivity",
+        @"UIKeyboardEmojiCategoryObjects",
+        @"UIKeyboardEmojiCategoryPlaces",
+        @"UIKeyboardEmojiCategoryTravelAndPlaces",
+        @"UIKeyboardEmojiCategoryObjectsAndSymbols",
+        @"UIKeyboardEmojiCategorySymbols",
+        @"UIKeyboardEmojiCategoryFlags"
+    ];
+    NSArray *keys = @[
+        @"Recents",
+        @"People Category",
+        @"Nature Category",
+        @"Food & Drink Category",
+        @"Celebration Category",
+        @"Activity Category",
+        @"Objects Category",
+        @"Travel & Places Category",
+        @"Travel & Places Category",
+        @"Objects & Symbols Category",
+        @"Symbols Category",
+        @"Flags"
+    ];
+    NSUInteger index = [names indexOfObject:self.name];
+    return index == NSNotFound ? self.name : localizedStringForKey([keys objectAtIndex:index]);
+}
+
+%end
+
+%end
+
 %group iOS78And83
 
 %hook UIKeyboardEmojiCategory
@@ -102,19 +144,19 @@ static NSString *localizedStringForKey(NSString *key) {
 %end
 
 %ctor {
+    BOOL iOS6Up = IS_IOS_OR_NEWER(iOS_6_0);
     BOOL iOS78 = IS_IOS_BETWEEN_EEX(iOS_7_0, iOS_9_0);
     BOOL iOS83Up = IS_IOS_OR_NEWER(iOS_8_3);
     BOOL iOS9Up = IS_IOS_OR_NEWER(iOS_9_0);
-    if (!iOS83Up) {
+    if (!iOS83Up && iOS6Up)
         %init(preiOS83);
-    }
     if (iOS78 || iOS83Up) {
-        if (iOS83Up) {
+        if (iOS83Up)
             %init(iOS83Up);
-        }
-        if (!iOS9Up) {
+        if (!iOS9Up)
             %init(iOS78And83);
-        }
     }
     %init;
+    if (!iOS6Up)
+        %init(iOS5);
 }
